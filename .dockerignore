@@ -1,0 +1,11 @@
+.git
+.gitignore
+**/__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+# 本地验证产物与大型夹具不要进入镜像
+verify/
+*.log

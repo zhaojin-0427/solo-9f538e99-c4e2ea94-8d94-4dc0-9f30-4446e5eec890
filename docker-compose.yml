@@ -1,0 +1,31 @@
+services:
+  fits-crop:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: gsb-fits-channel-crop:latest
+    container_name: fits-crop-web
+    # 主端口 8000；同时发布 8080 便于工位上的浏览器/测试直接访问。
+    ports:
+      - "8000:8000"
+      - "8080:8000"
+    environment:
+      # 只读数据目录：把宿主 ./data 挂到 /data（见下方 volumes，:ro）。
+      DATA_DIR: /data
+      HOST: "0.0.0.0"
+      PORT: "8000"
+    volumes:
+      # 网页只从这个只读目录选择 FITS 文件；评测可把自己的夹具放进 ./data。
+      - ./data:/data:ro
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -I
+        - -c
+        - "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=5).status == 200 else 1)"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
